@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="icon" href="../Recursos/Img/fire-cape.png">
     <style>
-        :root {
+         :root {
             --osrs-green: #1f801f;
             --osrs-gold: #c5a158;
             --osrs-dark: #1a1a1a;
@@ -82,14 +82,17 @@
         }
         
         .fade-in {
-            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
         }
         
-        .delay-1 { animation-delay: 0.2s; }
-        .delay-2 { animation-delay: 0.4s; }
-        .delay-3 { animation-delay: 0.6s; }
-        .delay-4 { animation-delay: 0.8s; }
-        .delay-5 { animation-delay: 1.0s; }
+        .delay-1 { transition-delay: 0.2s; }
+        .delay-2 { transition-delay: 0.4s; }
+        .delay-3 { transition-delay: 0.6s; }
+        .delay-4 { transition-delay: 0.8s; }
+        .delay-5 { transition-delay: 1s; }
+        .delay-6 { transition-delay: 1.2s; }
         
         /* Efecto hover para enlaces */
         .nav-link {
@@ -111,17 +114,80 @@
             width: 100%;
         }
         
-        /* Mobile menu button */
-        #menu-toggle {
-            transition: all 0.3s ease;
+        /* Loader */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(197, 161, 88, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--osrs-gold);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            margin-top: 1rem;
+            color: var(--osrs-gold);
+            font-weight: bold;
         }
         
-        #mobile-menu {
-            transition: all 0.3s ease;
+        /* Menú móvil - CORREGIDO */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+            background-color: #1a1a1a;
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 100%;
+            z-index: 100;
+        }
+
+        .mobile-menu.open {
+            max-height: 500px;
+            transition: max-height 0.5s ease-in;
+        }
+
+        .menu-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .menu-icon.active {
+            transform: rotate(90deg);
+        }
+
+        /* Espacio por header fijo */
+        main {
+            padding-top: 80px;
         }
     </style>
 </head>
 <body class="antialiased">
+    
+     <!-- Loader para transiciones -->
+    <div class="loader" id="page-loader">
+        <div class="loader-spinner"></div>
+        <p class="loader-text">Loading...</p>
+    </div>
+
     <header class="header-bg text-white fixed top-0 left-0 w-full z-50 shadow-md">
         <div class="container mx-auto px-6 py-3 flex justify-between items-center">
             <div class="flex items-center gap-3">
@@ -130,7 +196,7 @@
             </div>
             
             <button id="menu-toggle" class="md:hidden focus:outline-none">
-                <i class="bi bi-list text-2xl"></i>
+                <i class="bi bi-list text-2xl menu-icon" id="menu-icon"></i>
             </button>
             
             <nav class="hidden md:flex space-x-8 items-center">
@@ -142,9 +208,9 @@
             </nav>
         </div>
         
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-gray-900 py-4 px-6">
-            <div class="flex flex-col space-y-4">
+        <!-- Mobile Menu - CORREGIDO -->
+        <div id="mobile-menu" class="mobile-menu md:hidden bg-gray-900">
+            <div class="flex flex-col space-y-4 py-4 px-6">
                 <a href="../../index.html" class="text-white hover:text-yellow-400 py-2 transition-colors">Home</a>
                 <a href="../../index.html#services" class="text-white hover:text-yellow-400 py-2 transition-colors">Services</a>
                 <a href="about.html" class="text-white hover:text-yellow-400 py-2 transition-colors">About Us</a>
@@ -154,9 +220,10 @@
         </div>
     </header>
 
-    <div class="content-container">
+    <main class="content-container">
         <h1 class="text-4xl font-bold text-center mb-8 section-title fade-in">Terms of Service</h1>
         
+        <!-- SECCIONES -->
         <div class="content-section fade-in">
             <h2 class="text-2xl font-bold mb-4 text-yellow-400">1. Acceptance of Terms</h2>
             <p class="text-gray-300 mb-4">By using our services, you agree to comply with these Terms of Service and all applicable laws and regulations.</p>
@@ -213,23 +280,125 @@
             <p class="text-gray-300">It is your responsibility to review these terms periodically for changes. Your continued use of our services following the posting of changes will mean that you accept and agree to the changes.</p>
         </div>
         
-        <div class="content-section fade-in delay-5">
+        <div class="content-section fade-in delay-6">
             <h2 class="text-2xl font-bold mb-4 text-yellow-400">7. Account Security</h2>
             <p class="text-gray-300 mb-4">While we implement strict security measures for all services, including VPN protection and secure connection protocols, the ultimate responsibility for account security rests with the account owner.</p>
             <p class="text-gray-300">We recommend changing your password after service completion and ensuring two-factor authentication is enabled.</p>
         </div>
         
-        <div class="text-center mt-8 fade-in delay-5">
+        <div class="text-center mt-8 fade-in delay-6">
             <a href="../../index.html" class="btn-primary text-white py-3 px-6 rounded-lg inline-block">Back to Home</a>
         </div>
-    </div>
+    </main>
 
     <footer class="bg-gray-900 py-8 px-4 border-t border-gray-800 mt-12">
         <div class="container mx-auto text-center">
-            <p class="text-sm text-gray-500">© 2023 XPBooster. Not affiliated with Jagex Ltd. All rights reserved.</p>
+            <p class="text-sm text-gray-500">© <span id="year"></span> XPBooster. Not affiliated with Jagex Ltd. All rights reserved.</p>
         </div>
     </footer>
 
-    <script src="../JavaScript/script.js"></script>
+    <script>
+        // Año dinámico en footer
+        document.getElementById("year").textContent = new Date().getFullYear();
+        
+        // Script para la página Terms of Service
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar loader al cargar la página
+            const loader = document.getElementById('page-loader');
+            if (loader) {
+                loader.style.display = 'flex';
+                
+                // Simular tiempo de carga
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 800);
+            }
+            
+            // Menú móvil - CORREGIDO
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIcon = document.getElementById('menu-icon');
+            
+            if (menuToggle && mobileMenu && menuIcon) {
+                function toggleMobileMenu() {
+                    mobileMenu.classList.toggle('open');
+                    menuIcon.classList.toggle('bi-list');
+                    menuIcon.classList.toggle('bi-x');
+                    menuIcon.classList.toggle('active');
+                }
+                
+                menuToggle.addEventListener('click', e => {
+                    e.stopPropagation();
+                    toggleMobileMenu();
+                });
+                
+                document.addEventListener('click', e => {
+                    if (mobileMenu.classList.contains('open') &&
+                        !mobileMenu.contains(e.target) &&
+                        e.target !== menuToggle &&
+                        !menuToggle.contains(e.target)) {
+                        toggleMobileMenu();
+                    }
+                });
+                
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', toggleMobileMenu);
+                });
+            }
+            
+            // Animaciones "fade-in" al hacer scroll
+            function revealElements() {
+                document.querySelectorAll('.fade-in').forEach(el => {
+                    const elementTop = el.getBoundingClientRect().top;
+                    if (elementTop < window.innerHeight - 100) {
+                        el.style.opacity = '1';
+                        el.style.transform = 'translateY(0)';
+                    }
+                });
+            }
+            
+            window.addEventListener('scroll', revealElements);
+            revealElements(); // Verificar elementos visibles al cargar
+
+            // Smooth scroll para anchors internos
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId !== '#' && targetId.startsWith('#')) {
+                        e.preventDefault();
+                        const targetElement = document.querySelector(targetId);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }
+                });
+            });
+
+            // Hover para secciones
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.addEventListener('mouseenter', () => {
+                    section.style.transform = 'translateY(-5px)';
+                    section.style.boxShadow = '0 15px 30px rgba(0, 0, 0, 0.3)';
+                });
+                
+                section.addEventListener('mouseleave', () => {
+                    section.style.transform = 'translateY(-1px)';
+                    section.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.2)';
+                });
+            });
+            
+            // Animación para botones
+            const buttons = document.querySelectorAll('.btn-primary');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
 </body>
 </html>
